@@ -10,12 +10,28 @@ import streamlit as st
 
 import core
 
-st.set_page_config(page_title="Rekomendasi Film - Aljabar Matriks", page_icon="🎬", layout="wide")
+st.set_page_config(page_title="Rekomendasi Film - Aljabar Matriks", page_icon=":material/movie:", layout="wide")
+
+st.markdown("""<style>
+.block-container{padding-top:2.4rem;max-width:1180px}
+.hero{background:linear-gradient(120deg,#E4572E 0%,#F2803A 55%,#F2B134 100%);border-radius:22px;padding:26px 30px 18px;color:#fff;margin-bottom:18px;box-shadow:0 10px 26px rgba(228,87,46,.28)}
+.hero h1{margin:0 0 6px;padding:0;font-size:2rem;line-height:1.25;color:#fff;display:flex;gap:12px;align-items:center}
+.hero p{margin:0 0 14px;font-size:1.02rem;opacity:.96;color:#fff}
+.chip{display:inline-block;padding:3px 13px;border-radius:999px;font-size:.78rem;font-weight:700;letter-spacing:.03em;margin:0 8px 6px 0}
+.hero .chip{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.55);color:#fff;font-size:.85rem;font-weight:600;letter-spacing:0}
+.c-ut{background:#DFF5E8;color:#17724A}.c-ek{background:#EEE3F8;color:#5B2A86}
+[data-testid="stMetric"]{background:#fff;border:1px solid #F3D9BC;border-left:6px solid #E4572E;border-radius:14px;padding:12px 18px;box-shadow:0 3px 10px rgba(120,70,20,.08)}
+[data-testid="stExpander"] details{background:#fff;border:1px solid #F3D9BC;border-left:6px solid #5B2A86;border-radius:14px}
+button[data-baseweb="tab"]{font-weight:600;padding:10px 18px;border-radius:12px 12px 0 0}
+button[data-baseweb="tab"][aria-selected="true"]{background:#FFEFDB}
+[data-testid="stVerticalBlockBorderWrapper"]{border-radius:18px}
+h2,h3{color:#2B2118}
+</style>""", unsafe_allow_html=True)
 
 BOBOT_CADANGAN = [0.5, 0.3, 0.2]
 NAMA_FITUR = ["Kecocokan genre", "Rating pengguna mirip", "Popularitas"]
-UTAMA = ":green[FITUR UTAMA]"
-EKSPLORASI = ":orange[MODUL EKSPLORASI]"
+UTAMA = "<span class='chip c-ut'>FITUR UTAMA</span>"
+EKSPLORASI = "<span class='chip c-ek'>MODUL EKSPLORASI</span>"
 
 
 # ---------- Fungsi bantu tampilan ----------
@@ -37,7 +53,7 @@ def css_sel(x, vmin, vmax, cmap):
     return f"background-color:{matplotlib.colors.to_hex((r, g, b))};color:{teks};"
 
 
-def tabel_warna(M, baris, kolom, desimal=0, vmin=1, vmax=5, cmap="Blues"):
+def tabel_warna(M, baris, kolom, desimal=0, vmin=1, vmax=5, cmap="Oranges"):
     """Matriks -> tabel berwarna (makin besar makin pekat). NaN tampil '-' di sel abu-abu.
     Jika pewarnaan gagal, kembali ke tabel polos."""
     teks = teks_matriks(M, baris, kolom, desimal)
@@ -65,19 +81,17 @@ def alasan(fitur, w):
 
 
 # ---------- Judul dan panduan ----------
-st.title("🎬 Rekomendasi Film dengan Aljabar Matriks")
-st.write("Pilih pengguna di panel kiri, lalu lihat 3 film yang paling cocok untuknya. "
-         "Tab lain menunjukkan perhitungan di balik hasil itu.")
-with st.expander("Cara membaca aplikasi ini"):
+hero = st.empty()
+with st.expander(":material/help: Cara membaca aplikasi ini"):
     st.markdown(
         "1. **Rekomendasi**: hasil akhir dan alasannya.\n"
         "2. **Data & Matriks**: tabel rating, di mana sel kosong = belum menonton.\n"
         "3. **Bobot**: cara bobot kriteria dicari dengan sistem persamaan linier.\n"
         "4. **Eksplorasi**: determinan dan eigen, hanya demonstrasi konsep.\n\n"
         f"Label {UTAMA} berarti konsep itu dipakai langsung untuk menghitung rekomendasi. "
-        f"Label {EKSPLORASI} berarti hanya contoh pendamping, tidak memengaruhi hasil."
-    )
-with st.expander("Istilah singkat"):
+        f"Label {EKSPLORASI} berarti hanya contoh pendamping, tidak memengaruhi hasil.",
+        unsafe_allow_html=True)
+with st.expander(":material/menu_book: Istilah singkat"):
     st.markdown(
         "- **Matriks**: tabel angka. Di sini baris = pengguna dan kolom = film.\n"
         "- **Cosine similarity**: ukuran kemiripan selera dua pengguna. 1 = sangat mirip.\n"
@@ -123,8 +137,14 @@ k = st.sidebar.slider("Jumlah pengguna mirip", 1, 5, 2,
 jumlah_top = st.sidebar.slider("Jumlah rekomendasi", 1, 5, 3)
 
 tab_rek, tab_data, tab_bobot, tab_eks = st.tabs([
-    "🎯 Rekomendasi", "📊 Data & Matriks", "⚖️ Bobot (SPL & OBE)", "🔬 Eksplorasi"])
+    ":material/recommend: Rekomendasi", ":material/grid_on: Data & Matriks", ":material/tune: Bobot (SPL & OBE)", ":material/science: Eksplorasi"])
 m, n = core.ukuran(R)
+hero.markdown(
+    '<div class="hero"><h1><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">'
+    '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>Rekomendasi Film dengan Aljabar Matriks</h1>'
+    '<p>Pilih pengguna di panel kiri, lalu lihat 3 film yang paling cocok untuknya. Tab lain menunjukkan perhitungan di balik hasil itu.</p>'
+    f'<span class="chip">{len(R)} responden</span><span class="chip">{len(R[0])} film</span>'
+    '<span class="chip">5 fungsi inti ditulis manual</span><span class="chip">Python + Streamlit</span></div>', unsafe_allow_html=True)
 
 # =====================================================================
 # TAB BOBOT dikerjakan lebih dulu karena bobot w dipakai tab Rekomendasi
@@ -133,7 +153,7 @@ w = list(BOBOT_CADANGAN)
 sumber_w = "bobot cadangan (0,5; 0,3; 0,2)"
 with tab_bobot:
     st.subheader("Mencari bobot kriteria")
-    st.caption(f"{UTAMA} · SPL dan OBE (eliminasi Gauss-Jordan manual)")
+    st.markdown(f"{UTAMA} SPL dan OBE (eliminasi Gauss-Jordan manual)", unsafe_allow_html=True)
     st.write("Skor film dihitung dari 3 kriteria. Seberapa penting tiap kriteria ditentukan oleh bobot "
              "w, dan bobot itu dicari dengan menyelesaikan sistem persamaan **A·w = b**.")
     st.info("Angka di bawah adalah **skenario** untuk demonstrasi, bukan hasil belajar dari data. "
@@ -205,7 +225,7 @@ with tab_rek:
     tetangga = [j for j, _ in core.pengguna_termirip(R, target, k)]
 
     st.subheader(f"Rekomendasi untuk {nama_target}")
-    st.caption(f"{UTAMA} · ruang vektor (cosine similarity) dan transformasi linier (skor = F·w)")
+    st.markdown(f"{UTAMA} ruang vektor (cosine similarity) dan transformasi linier (skor = F·w)", unsafe_allow_html=True)
 
     c1, c2, c3 = st.columns(3)
     c1.metric("Film sudah dirating", n - len(belum_idx))
@@ -223,12 +243,14 @@ with tab_rek:
         if len(belum_idx) < jumlah_top:
             st.info(f"Film yang belum ditonton hanya {len(belum_idx)}, jadi rekomendasi lebih sedikit.")
 
-        st.markdown(f"### 🏆 Top {len(top)} untuk {nama_target}")
+        st.markdown(f"### :material/emoji_events: Top {len(top)} untuk {nama_target}")
         for mulai in range(0, len(top), 3):
             kolom = st.columns(3)
             for pos, (j, skor, fitur) in enumerate(top[mulai:mulai + 3]):
                 with kolom[pos]:
                     with st.container(border=True):
+                        grad = ["linear-gradient(90deg,#E4572E,#F2B134)", "linear-gradient(90deg,#17BEBB,#7BE0DC)", "linear-gradient(90deg,#5B2A86,#A06BD1)"][min(mulai + pos, 2)]
+                        st.markdown(f"<div style='height:7px;border-radius:6px;margin:0 0 8px;background:{grad}'></div>", unsafe_allow_html=True)
                         st.markdown(f"#### #{mulai + pos + 1} {film[j]}")
                         st.metric("Skor (maks 5)", f"{skor:.2f}")
                         for i in range(3):
@@ -238,7 +260,7 @@ with tab_rek:
 
         with st.expander("Skor semua film yang belum ditonton"):
             fig, ax = plt.subplots(figsize=(6, 0.45 * len(semua) + 1))
-            ax.barh([film[j] for j, _, _ in semua][::-1], [s for _, s, _ in semua][::-1])
+            ax.barh([film[j] for j, _, _ in semua][::-1], [s for _, s, _ in semua][::-1], color="#E4572E")
             ax.set_xlabel("Skor rekomendasi")
             ax.set_xlim(0, 5)
             st.pyplot(fig)
@@ -262,14 +284,14 @@ with tab_rek:
                     "‖a‖": f4(h["norm_a"], 4),
                     "‖b‖": f4(h["norm_b"], 4),
                     "Cosine": f4(h["similarity"], 4),
-                    "Dipilih": "✔" if j in tetangga else "",
+                    "Dipilih": "Ya" if j in tetangga else "",
                     "Keterangan": h.get("alasan", ""),
                 })
                 nilai_cos.append(h["similarity"])
             df_sim = pd.DataFrame(baris_sim)
             try:
                 css_sim = pd.DataFrame("", index=df_sim.index, columns=df_sim.columns)
-                css_sim["Cosine"] = [css_sel(x, 0.5, 1.0, "Greens") for x in nilai_cos]
+                css_sim["Cosine"] = [css_sel(x, 0.5, 1.0, "BuGn") for x in nilai_cos]
                 st.dataframe(df_sim.style.apply(lambda _: css_sim, axis=None))
             except Exception:
                 st.dataframe(df_sim)
@@ -286,7 +308,7 @@ with tab_rek:
             st.write("Tiap baris adalah satu film yang belum ditonton, tiap kolom satu kriteria (skala 1-5).")
             F_tampil = [[x for x in fitur] + [skor] for _, skor, fitur in semua]
             st.dataframe(tabel_warna(F_tampil, [film[j] for j, _, _ in semua],
-                                     NAMA_FITUR + ["Skor"], 2, 1, 5, "Oranges"))
+                                     NAMA_FITUR + ["Skor"], 2, 1, 5, "YlOrBr"))
 
         with st.expander("Langkah 3 · Skor = F · w"):
             st.write(f"Bobot w = {[round(x, 4) for x in w]} (sumber: {sumber_w})")
@@ -300,7 +322,7 @@ with tab_rek:
 # =====================================================================
 with tab_data:
     st.subheader("Matriks rating R")
-    st.caption(f"{UTAMA} · dasar-dasar matriks")
+    st.markdown(f"{UTAMA} dasar-dasar matriks", unsafe_allow_html=True)
     st.write(f"Ordo R = **{m} × {n}** ({m} pengguna, {n} film). Warna makin pekat = rating makin tinggi. "
              "Sel **'-'** berarti belum menonton (NaN, bukan 0).")
     st.dataframe(tabel_warna(R, pengguna, film, 0))
@@ -340,8 +362,7 @@ with tab_data:
 # =====================================================================
 with tab_eks:
     st.subheader("Modul eksplorasi")
-    st.caption(f"{EKSPLORASI} · bagian ini mendemonstrasikan konsep dan TIDAK dipakai untuk menghitung "
-               "skor rekomendasi.")
+    st.markdown(f"{EKSPLORASI} bagian ini mendemonstrasikan konsep dan TIDAK dipakai untuk menghitung skor rekomendasi.", unsafe_allow_html=True)
 
     st.markdown("### Determinan 3×3")
     st.write("Ubah angkanya. Contoh bawaan sengaja **singular**: baris 2 = 2 × baris 1.")
@@ -374,7 +395,7 @@ with tab_eks:
         else:
             nama3 = [pengguna[j] for j in anggota]
             st.write("Matriks kemiripan S (pengguna target + 2 pengguna termirip):")
-            st.dataframe(tabel_warna(S3, nama3, nama3, 4, 0.5, 1.0, "Greens"))
+            st.dataframe(tabel_warna(S3, nama3, nama3, 4, 0.5, 1.0, "BuGn"))
             lam, v, it = core.power_iteration(S3)
             Av, lv, galat = core.verifikasi_eigen(S3, lam, v)
             g1, g2 = st.columns(2)

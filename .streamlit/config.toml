@@ -1,0 +1,10 @@
+# Tema "Senja Hangat". Jalankan ulang streamlit setelah mengubah berkas ini.
+[theme]
+base = "light"
+primaryColor = "#E4572E"
+backgroundColor = "#FFFBF5"
+secondaryBackgroundColor = "#FFEFDB"
+textColor = "#2B2118"
+
+[client]
+toolbarMode = "minimal"
